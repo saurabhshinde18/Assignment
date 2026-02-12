@@ -1,4 +1,7 @@
 import { useMemo, useReducer, useState } from 'react';
+import AppHeader from './components/AppHeader';
+import SaveStatus from './components/SaveStatus';
+import StatsPanel from './components/StatsPanel';
 import WorkflowTree from './components/WorkflowTree';
 import { createInitialHistoryState, workflowReducer } from './state/workflow';
 
@@ -23,11 +26,7 @@ function App() {
   const addNode = (parentId, slot, nodeType) => {
     dispatch({
       type: 'addNode',
-      payload: {
-        parentId,
-        slot,
-        nodeType
-      }
+      payload: { parentId, slot, nodeType }
     });
   };
 
@@ -44,6 +43,9 @@ function App() {
       payload: { nodeId, label }
     });
   };
+
+  const handleUndo = () => dispatch({ type: 'undo' });
+  const handleRedo = () => dispatch({ type: 'redo' });
 
   const saveWorkflow = async () => {
     const serialized = JSON.stringify(workflow, null, 2);
@@ -78,54 +80,16 @@ function App() {
 
   return (
     <div className="app-shell">
-      <header className="topbar">
-        <div>
-          <h1>Workflow Builder</h1>
-          <p>Build step flows with Action, Branch, and End nodes.</p>
-        </div>
+      <AppHeader
+        canUndo={canUndo}
+        canRedo={canRedo}
+        onSave={() => void saveWorkflow()}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+      />
 
-        <div className="toolbar">
-          <button type="button" className="solid-btn" onClick={() => void saveWorkflow()}>
-            Save JSON
-          </button>
-          <button
-            type="button"
-            className="ghost-btn"
-            onClick={() => dispatch({ type: 'undo' })}
-            disabled={!canUndo}
-          >
-            Undo
-          </button>
-          <button
-            type="button"
-            className="ghost-btn"
-            onClick={() => dispatch({ type: 'redo' })}
-            disabled={!canRedo}
-          >
-            Redo
-          </button>
-        </div>
-      </header>
-      {saveStatus && <p className="save-status">{saveStatus}</p>}
-
-      <section className="stats-panel">
-        <div>
-          <span>Total</span>
-          <strong>{stats.total}</strong>
-        </div>
-        <div>
-          <span>Action</span>
-          <strong>{stats.actions}</strong>
-        </div>
-        <div>
-          <span>Branch</span>
-          <strong>{stats.branches}</strong>
-        </div>
-        <div>
-          <span>End</span>
-          <strong>{stats.ends}</strong>
-        </div>
-      </section>
+      <SaveStatus message={saveStatus} />
+      <StatsPanel stats={stats} />
 
       <main className="canvas">
         <WorkflowTree
