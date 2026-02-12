@@ -300,7 +300,6 @@ export function workflowReducer(state, action) {
   }
 
   if (action.type === 'save') {
-    // Side-effects are handled in React component.
     return state;
   }
 
@@ -310,8 +309,6 @@ export function workflowReducer(state, action) {
       return state;
     }
 
-    // Label edits are intentionally excluded from history so undo/redo
-    // focuses on structural operations (add/delete).
     return {
       ...state,
       present: nextPresent

@@ -48,7 +48,6 @@ function App() {
   const saveWorkflow = async () => {
     const serialized = JSON.stringify(workflow, null, 2);
 
-    // Required by assignment: expose full workflow structure in console.
     console.log('Workflow JSON object:', workflow);
     console.log('Workflow JSON string:\n', serialized);
 
@@ -64,18 +63,14 @@ function App() {
       URL.revokeObjectURL(url);
       setSaveStatus('Saved: workflow.json downloaded and logged to console.');
       return;
-    } catch {
-      // Continue to fallback path below.
-    }
+    } catch {}
 
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(serialized);
         setSaveStatus('Saved: JSON copied to clipboard and logged to console.');
         return;
-      } catch {
-        // Ignore and fall through to final status.
-      }
+      } catch {}
     }
 
     setSaveStatus('Saved: JSON logged to console.');
